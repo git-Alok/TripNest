@@ -19,3 +19,39 @@ const {isLoggedin,isOwner,validateReview,validateListing,isAuthor} = require("./
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js");
 
+app.set("view engine","ejs");
+app.set("views",path.join(__dirname,"views"));
+app.use(express.urlencoded({extended : true}));
+app.use(methodOverride("_method"));
+app.engine('ejs', ejsMate);
+app.use(express.static(path.join(__dirname,"/public")));
+
+// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderLust";
+const dburl = process.env.ATLASDB_URL;
+// const dburl = "mongodb://127.0.0.1:27017/homesite";
+
+main().then(()=>{
+    console.log("Connected to DB");
+}).catch((err)=>{
+    console.log(err);
+})
+
+async function main() {
+  try {
+    await mongoose.connect(dburl);
+    console.log("✅ MongoDB connected successfully");
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err);
+  }
+}
+
+
+const store = MongoStore.create({
+    mongoUrl : dburl,
+    crypto : {
+        secret : process.env.SECRET,
+    },
+    touchAfter : 24*3600
+})
+
+
